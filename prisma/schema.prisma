@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id               Int       @id @default(autoincrement())
+  name             String
+  email            String    @unique
+  role             Role      @default(USER)
+  password         String
+  resetToken       String?   @unique
+  resetTokenExpiry DateTime?
+
+  // --- Relations ---
+  posts    Post[] // Un utilisateur peut écrire plusieurs articles
+  comments Comment[] // Un utilisateur peut laisser des commentaires
+  messages Message[] // Un utilisateur peut envoyer des messages de chat
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Post {
+  id        Int     @id @default(autoincrement())
+  title     String
+  slug      String  @unique
+  content   String
+  published Boolean @default(false)
+
+  // --- Relations ---
+  author   User @relation(fields: [authorId], references: [id])
+  authorId Int
+
+  comments Comment[] // Un article peut avoir plusieurs commentaires
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Comment {
+  id      Int    @id @default(autoincrement())
+  content String
+
+  // --- Relations ---
+  author   User @relation(fields: [authorId], references: [id])
+  authorId Int
+
+  post   Post @relation(fields: [postId], references: [id])
+  postId Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Message {
+  id   Int    @id @default(autoincrement())
+  text String
+
+  // --- Relations ---
+  user   User @relation(fields: [userId], references: [id])
+  userId Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
